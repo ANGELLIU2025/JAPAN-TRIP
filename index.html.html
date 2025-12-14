@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>北海道繽紛手帳 🎨</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Vue 3 -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts (圓體) -->
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #fff9f0;
+            background-image: 
+                linear-gradient(#e5e7eb 1px, transparent 1px),
+                linear-gradient(90deg, #e5e7eb 1px, transparent 1px);
+            background-size: 20px 20px;
+            color: #444;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .sketchy-border {
+            border: 3px solid #444;
+            border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.8);
+            transition: all 0.2s ease;
+        }
+        .sketchy-border:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.8);
+        }
+        .header-wave {
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background: #fff9f0;
+            clip-path: ellipse(60% 100% at 50% 100%); 
+            z-index: 10;
+        }
+        .floating-tabs {
+            position: absolute;
+            bottom: 20px;
+            right: 0;
+            left: 0;
+            z-index: 20;
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 15px;
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .floating-tabs::-webkit-scrollbar { display: none; }
+        .tab-btn {
+            flex-shrink: 0;
+            height: 42px;
+            padding: 0 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 800;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .tab-btn.active {
+            background: #fcd34d;
+            transform: translateY(-3px);
+            box-shadow: 3px 5px 0px #000;
+        }
+        .date-card {
+            background: white;
+            border: 2px solid #444;
+            border-radius: 10px;
+            box-shadow: 3px 3px 0 #888;
+            transition: all 0.2s;
+        }
+        .date-card.active {
+            background: #fb7185;
+            color: white;
+            border-color: #000;
+            box-shadow: 3px 3px 0 #000;
+            transform: rotate(-3deg);
+        }
+        .sketchy-input {
+            width: 100%;
+            padding: 10px;
+            border: 3px solid #444;
+            border-radius: 10px;
+            background: #fff;
+            outline: none;
+            font-weight: bold;
+        }
+        .sketchy-input:focus {
+            background: #fffbeb;
+            box-shadow: 2px 2px 0 #000;
+        }
+        .fab-btn {
+            background: #3b82f6;
+            color: white;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+        }
+        .fab-btn:active {
+            transform: translate(4px, 4px);
+            box-shadow: 0 0 0 #000;
+        }
+        .sticker {
+            position: absolute;
+            filter: drop-shadow(3px 3px 0px rgba(0,0,0,0.5));
+            z-index: 15;
+        }
+        .cat-tag-sightseeing { background: #6ee7b7; border: 2px solid #047857; color: #064e3b; }
+        .cat-tag-accommodation { background: #c7d2fe; border: 2px solid #4338ca; color: #312e81; }
+        .cat-tag-food { background: #fdba74; border: 2px solid #c2410c; color: #7c2d12; }
+        .cat-tag-shopping { background: #f9a8d4; border: 2px solid #be185d; color: #831843; }
+        .cat-tag-flight { background: #7dd3fc; border: 2px solid #0369a1; color: #0c4a6e; }
+        .cat-tag-other { background: #e5e7eb; border: 2px solid #4b5563; color: #1f2937; }
+        .cat-tag-hotspring { background: #fca5a5; border: 2px solid #b91c1c; color: #7f1d1d; } 
+        
+        .card-border-sightseeing { border-color: #047857; background: #ecfdf5; }
+        .card-border-accommodation { border-color: #4338ca; background: #eef2ff; }
+        .card-border-food { border-color: #c2410c; background: #fff7ed; }
+        .card-border-shopping { border-color: #be185d; background: #fdf2f8; }
+        .card-border-flight { border-color: #0369a1; background: #f0f9ff; }
+        .card-border-other { border-color: #4b5563; background: white; }
+        .card-border-hotspring { border-color: #b91c1c; background: #fef2f2; }
+        .rotate-hover:hover { transform: rotate(1deg); }
+        
+        .action-btn {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid #000;
+            background: white;
+            box-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+            transition: all 0.1s;
+        }
+        .action-btn:active { transform: translate(1px, 1px); box-shadow: none; }
+        .btn-edit { color: #d97706; }
+        .btn-edit:hover { background: #fef3c7; }
+        .btn-del { color: #dc2626; }
+        .btn-del:hover { background: #fee2e2; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+<div id="app" class="pb-32 min-h-screen relative overflow-hidden">
+
+    <!-- 頁首 Banner -->
+    <header class="relative h-72 w-full bg-blue-100 overflow-hidden">
+        <img src="https://images.unsplash.com/photo-1548261352-7808269d76c1?q=80&w=2070&auto=format&fit=crop" 
+             alt="Hokkaido" 
+             class="w-full h-full object-cover">
+        <div class="absolute inset-0 bg-black/20"></div>
+
+        <!-- 手繪風格圖案 -->
+        <div class="sticker top-4 left-4 text-4xl text-white transform -rotate-12 opacity-90"><i class="fa-solid fa-plane-up"></i></div>
+        <div class="sticker bottom-16 right-6 text-5xl text-white transform rotate-12 opacity-90"><i class="fa-solid fa-snowman"></i></div>
+        <div class="sticker top-6 right-12 text-3xl text-yellow-300 transform rotate-45 opacity-90"><i class="fa-solid fa-star"></i></div>
+        <div class="sticker bottom-20 left-8 text-4xl text-cyan-200 transform -rotate-6 opacity-90"><i class="fa-solid fa-person-skiing"></i></div>
+        <div class="sticker top-20 left-1/3 text-3xl text-pink-300 transform rotate-6 opacity-80"><i class="fa-solid fa-camera-retro"></i></div>
+        <div class="sticker bottom-8 left-1/2 text-4xl text-orange-200 transform -rotate-12 opacity-80"><i class="fa-solid fa-mug-hot"></i></div>
+        <div class="sticker top-10 right-1/3 text-3xl text-green-200 transform rotate-12 opacity-80"><i class="fa-solid fa-tree"></i></div>
+        <div class="sticker bottom-24 right-4 text-3xl text-purple-300 transform -rotate-45 opacity-80"><i class="fa-solid fa-gift"></i></div>
+
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-20 w-full px-4 text-center">
+            <div class="inline-block bg-white/95 border-4 border-black px-6 py-4 shadow-[6px_6px_0px_rgba(0,0,0,1)] rotate-1 backdrop-blur-sm rounded-lg">
+                <h2 class="text-sm font-black text-gray-400 tracking-widest mb-1 uppercase">Hokkaido Trip</h2>
+                <h1 class="text-2xl font-black text-blue-600 tracking-wider">
+                    北海道自駕 🚗<br>
+                    <span class="text-xl text-pink-500">滑雪 · 購物之旅 🛍️</span>
+                </h1>
+            </div>
+        </div>
+        
+        <div class="header-wave"></div>
+
+        <!-- Tab 按鈕 -->
+        <div class="floating-tabs">
+            <button @click="currentTab = 'itinerary'" :class="['tab-btn', currentTab === 'itinerary' ? 'active' : '']">
+                <i class="fa-solid fa-map text-green-600"></i> 每日行程表
+            </button>
+            <button @click="currentTab = 'essentials'" :class="['tab-btn', currentTab === 'essentials' ? 'active' : '']">
+                <i class="fa-solid fa-suitcase-rolling text-purple-500"></i> 旅行必備
+            </button>
+            <button @click="currentTab = 'shops'" :class="['tab-btn', currentTab === 'shops' ? 'active' : '']">
+                <i class="fa-solid fa-store text-indigo-500"></i> SHOP LIST
+            </button>
+            <button @click="currentTab = 'ski_resorts'" :class="['tab-btn', currentTab === 'ski_resorts' ? 'active' : '']">
+                <i class="fa-solid fa-person-snowboarding text-cyan-500"></i> 滑雪場資訊
+            </button>
+            <button @click="currentTab = 'info'" :class="['tab-btn', currentTab === 'info' ? 'active' : '']">
+                <i class="fa-solid fa-circle-info text-blue-500"></i> 資訊
+            </button>
+            <button @click="currentTab = 'shopping'" :class="['tab-btn', currentTab === 'shopping' ? 'active' : '']">
+                <i class="fa-solid fa-basket-shopping text-pink-500"></i> 購物清單
+            </button>
+            <button @click="currentTab = 'expenses'" :class="['tab-btn', currentTab === 'expenses' ? 'active' : '']">
+                <i class="fa-solid fa-yen-sign text-yellow-500"></i> 花費
+            </button>
+            <button @click="currentTab = 'restaurants'" :class="['tab-btn', currentTab === 'restaurants' ? 'active' : '']">
+                <i class="fa-solid fa-utensils text-orange-500"></i> 餐廳資訊
+            </button>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="px-4 pt-8 relative z-10 max-w-lg mx-auto">
+
+        <!-- ===== Tab 1: 每日行程表 ===== -->
+        <div v-if="currentTab === 'itinerary'">
+            
+            <div class="flex overflow-x-auto no-scrollbar gap-3 py-4 pl-2">
+                <div v-for="(day, index) in tripDays" :key="index" 
+                     @click="selectedDateIndex = index"
+                     :class="['flex-shrink-0 flex flex-col items-center justify-center w-16 h-20 date-card cursor-pointer', 
+                              selectedDateIndex === index ? 'active' : '']">
+                    <span class="text-xs font-bold">{{ day.week }}</span>
+                    <span :class="['font-black', day.date.length > 5 ? 'text-sm' : 'text-xl']">{{ day.date.split('/')[1] || day.date }}</span>
+                </div>
+            </div>
+
+            <a href="https://www.jma.go.jp/bosai/forecast/#/area_type/offices/012000" target="_blank" class="block group">
+                <div class="flex items-center justify-between p-4 mb-6 bg-blue-100 border-2 border-black rounded-2xl shadow-[4px_4px_0_#000] relative overflow-hidden transition-transform group-active:scale-95">
+                    <div class="absolute top-0 right-0 p-4 opacity-10"><i class="fa-solid fa-snowflake text-6xl text-blue-500"></i></div>
+                    <div class="flex items-center gap-4 z-10">
+                        <span class="text-5xl font-black text-blue-600 drop-shadow-sm">-5°</span>
+                        <div class="text-sm font-bold text-blue-800">
+                            北海道 · 旭川<br>
+                            <span class="text-xs font-normal text-blue-600 bg-white/50 px-1 rounded"><i class="fa-solid fa-arrow-up-right-from-square mr-1"></i>日本氣象廳</span>
+                        </div>
+                    </div>
+                    <div class="text-right z-10">
+                        <i class="fa-solid fa-cloud-showers-heavy text-3xl text-blue-500 mb-1 animate-bounce"></i>
+                        <p class="text-xs font-bold text-blue-600">多雲有雪</p>
+                    </div>
+                </div>
+            </a>
+
+            <div class="space-y-4 relative pl-2">
+                <div class="absolute left-[26px] top-4 bottom-4 w-1 border-l-4 border-dashed border-gray-300"></div>
+                
+                <div v-for="(item, index) in currentDayItinerary" :key="item.id" class="relative">
+                    <div v-if="index === 0" class="flex items-center gap-3 text-xs font-bold text-gray-500 mb-2 pl-2">
+                         <div class="w-6 h-6 rounded-full bg-black text-white flex items-center justify-center z-10"><i class="fa-solid fa-flag"></i></div>
+                        <span>START!</span>
+                    </div>
+
+                    <!-- 修正 Click 邏輯：優先使用 navLink -->
+                    <div :class="['sketchy-border p-4 ml-4 bg-white relative cursor-pointer rotate-hover', getCategoryCardClass(item.category)]"
+                         @click="openGoogleMaps(item.navLink ? item.navLink : (item.name === '返回 Airbnb' ? '3-chōme-4-4 Nagayama 4 Jō, Asahikawa, Hokkaido 079-8414' : item.name))">
+                        <span :class="['absolute -top-3 left-4 px-3 py-1 rounded-full text-xs font-black shadow-sm transform -rotate-2', getCategoryTagClass(item.category)]">
+                            {{ getCategoryLabel(item.category) }}
+                        </span>
+                        
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button @click.stop="editItinerary(item)" class="action-btn btn-edit"><i class="fa-solid fa-pencil text-xs"></i></button>
+                            <button @click.stop="deleteItem('itinerary', index)" class="action-btn btn-del"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                        
+                        <div v-if="item.image" class="mb-2 mt-2 rounded-lg overflow-hidden border-2 border-gray-200">
+                             <img :src="item.image" class="w-full h-32 object-cover">
+                        </div>
+
+                        <h3 class="text-lg font-black mt-2 mb-1 pr-16">
+                            {{ item.name }}
+                            <a v-if="item.link" :href="item.link" target="_blank" @click.stop class="inline-block ml-2 text-blue-600 hover:text-blue-800 bg-white/50 px-1 rounded-full"><i class="fa-solid fa-globe"></i></a>
+                        </h3>
+
+                        <div class="space-y-1 text-sm font-bold opacity-80">
+                            <p v-if="item.time" class="flex items-center gap-2"><i class="fa-regular fa-clock"></i> {{ item.time }}</p>
+                            <p v-if="item.ticket" class="flex items-center gap-2 text-red-500"><i class="fa-solid fa-ticket"></i> {{ item.ticket }}</p>
+                            <div v-if="item.note" class="mt-2 bg-yellow-100 p-2 text-xs text-yellow-800 border-l-4 border-yellow-400 font-medium transform rotate-1 whitespace-pre-wrap">
+                                {{ item.note }}
+                            </div>
+                            <!-- 客製化按鈕區 (For Airport Eat etc) -->
+                            <a v-if="item.customBtn" :href="item.customBtn.link" target="_blank" @click.stop class="block mt-2 text-center text-white border-2 border-black py-2 rounded-lg font-black shadow-[2px_2px_0_black] hover:translate-y-0.5 hover:shadow-none transition-all" :class="item.customBtn.colorClass">
+                                {{ item.customBtn.text }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="currentDayItinerary.length === 0" class="text-center py-10">
+                    <div class="inline-block p-6 border-4 border-dashed border-gray-300 rounded-3xl bg-white text-gray-400 transform rotate-2">
+                        <i class="fa-solid fa-box-open text-4xl mb-2"></i>
+                        <p class="font-bold">空空如也！<br>來新增行程吧</p>
+                    </div>
+                </div>
+            </div>
+            
+            <button @click="openAddModal('itinerary')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab 2: 旅行必備 ===== -->
+        <div v-if="currentTab === 'essentials'" class="space-y-6">
+            <div class="sketchy-border p-5 bg-green-50 border-green-600">
+                <h3 class="font-black text-green-800 mb-4 text-lg border-b-2 border-green-200 pb-2">
+                    <i class="fa-solid fa-clipboard-check mr-2"></i>旅行 CheckList
+                </h3>
+                
+                <div class="flex gap-2 mb-6">
+                    <input v-model="newChecklistItem" @keyup.enter="addChecklistItem" type="text" placeholder="新增項目..." class="sketchy-input flex-1 py-2 text-sm">
+                    <button @click="addChecklistItem" class="bg-green-500 text-white w-10 rounded-lg border-2 border-black shadow-[2px_2px_0_black]"><i class="fa-solid fa-plus"></i></button>
+                </div>
+                <div class="space-y-6">
+                    <div v-for="(category, catIndex) in essentials.checklist" :key="catIndex">
+                        <h4 class="font-bold text-green-700 mb-2 text-sm border-l-4 border-green-400 pl-2 bg-white/50 py-1 rounded-r">
+                            {{ category.title }}
+                        </h4>
+                        <div class="space-y-2 pl-1">
+                            <div v-for="(item, itemIndex) in category.items" :key="itemIndex" class="flex items-center gap-2 bg-white p-2 rounded-lg border border-green-100 shadow-sm">
+                                <input type="checkbox" v-model="item.checked" class="accent-green-500 w-5 h-5 flex-shrink-0 cursor-pointer">
+                                <span :class="['flex-1 font-bold text-sm', item.checked ? 'line-through text-gray-400' : 'text-gray-700']">{{ item.text }}</span>
+                                <div class="flex gap-1">
+                                    <button @click="editChecklistItem(catIndex, itemIndex)" class="text-yellow-500 px-1 hover:scale-110"><i class="fa-solid fa-pencil"></i></button>
+                                    <button @click="removeChecklistItem(catIndex, itemIndex)" class="text-red-400 px-1 hover:scale-110"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sketchy-border p-5 bg-yellow-50 border-yellow-500">
+                <h3 class="font-black text-yellow-800 mb-4 text-lg border-b-2 border-yellow-200 pb-2">
+                    <i class="fa-solid fa-note-sticky mr-2"></i>個人備忘錄
+                </h3>
+                <textarea v-model="essentials.memo" class="sketchy-input h-32 resize-none mb-4" placeholder="在此輸入筆記或網址..."></textarea>
+                <div v-if="essentials.memo" class="bg-white p-3 rounded-xl border-2 border-gray-200 min-h-[50px]">
+                    <div v-html="parsedMemo" class="text-sm font-bold text-gray-700 leading-relaxed whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Tab: SHOP LIST (Stores) ===== -->
+        <div v-if="currentTab === 'shops'">
+            <div class="space-y-6">
+                <div v-for="(shop, index) in shops" :key="shop.id" class="sketchy-border p-0 bg-white overflow-hidden relative">
+                    <div class="h-40 bg-indigo-100 relative border-b-4 border-black">
+                        <img v-if="shop.image" :src="shop.image" class="w-full h-full object-cover">
+                        <div v-else class="w-full h-full flex items-center justify-center text-indigo-300"><i class="fa-solid fa-store text-4xl"></i></div>
+                        
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button @click.stop="editItem('shop', shop)" class="action-btn btn-edit"><i class="fa-solid fa-pencil text-xs"></i></button>
+                            <button @click.stop="deleteItem('shops', index)" class="action-btn btn-del"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-indigo-50">
+                        <div class="flex justify-between items-start mb-2">
+                                <h3 class="font-black text-xl text-indigo-900">
+                                    {{ shop.name }}
+                                    <a v-if="shop.link" :href="shop.link" target="_blank" @click.stop class="inline-block ml-2 text-indigo-600 hover:text-indigo-800 bg-white/50 px-1 rounded-full"><i class="fa-solid fa-globe"></i></a>
+                                </h3>
+                                <button @click="openGoogleMaps(shop.navLink || shop.name)" class="w-10 h-10 bg-indigo-500 text-white rounded-full border-2 border-black shadow-[2px_2px_0_black] flex items-center justify-center hover:translate-y-1 hover:shadow-none transition-all flex-shrink-0">
+                                <i class="fa-solid fa-location-arrow"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2 text-sm font-bold text-indigo-800/70">
+                            <p v-if="shop.tel"><i class="fa-solid fa-phone mr-1"></i> {{ shop.tel }}</p>
+                            <p v-if="shop.address"><i class="fa-solid fa-map-pin mr-1"></i> {{ shop.address }}</p>
+                            <p v-if="shop.note" class="text-xs text-indigo-600 bg-indigo-100 px-2 py-1 rounded inline-block mt-1 whitespace-pre-wrap">
+                                <i class="fa-regular fa-clock mr-1"></i>{{ shop.note }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="shops.length === 0" class="text-center py-10 text-indigo-300 font-bold">
+                    還沒有商店資訊喔！
+                </div>
+            </div>
+            <button @click="openAddModal('shop')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab: 滑雪場資訊 ===== -->
+        <div v-if="currentTab === 'ski_resorts'">
+            <div class="space-y-6">
+                <div v-for="(ski, index) in skiResorts" :key="ski.id" class="sketchy-border p-0 bg-white overflow-hidden relative">
+                    <div class="h-40 bg-cyan-100 relative border-b-4 border-black">
+                        <!-- Modified: Use provided logo image -->
+                        <img v-if="ski.image" :src="ski.image" class="w-full h-full object-cover p-0">
+                        <div v-else class="w-full h-full flex items-center justify-center text-cyan-300"><i class="fa-solid fa-person-snowboarding text-4xl"></i></div>
+                        
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button @click.stop="editItem('ski_resort', ski)" class="action-btn btn-edit"><i class="fa-solid fa-pencil text-xs"></i></button>
+                            <button @click.stop="deleteItem('ski_resorts', index)" class="action-btn btn-del"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-cyan-50">
+                        <div class="flex justify-between items-start mb-2">
+                             <h3 class="font-black text-xl text-cyan-900">{{ ski.name }}</h3>
+                             <button @click="openGoogleMaps(ski.navLink || ski.address || ski.name)" class="w-10 h-10 bg-cyan-500 text-white rounded-full border-2 border-black shadow-[2px_2px_0_black] flex items-center justify-center hover:translate-y-1 hover:shadow-none transition-all">
+                                <i class="fa-solid fa-location-arrow"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2 text-sm font-bold text-cyan-800/70">
+                            <p v-if="ski.tel"><i class="fa-solid fa-phone mr-1"></i> {{ ski.tel }}</p>
+                            <p v-if="ski.address"><i class="fa-solid fa-map-pin mr-1"></i> {{ ski.address }}</p>
+                            <p v-if="ski.note"><i class="fa-solid fa-map mr-1"></i> {{ ski.note }}</p>
+                            
+                            <!-- 滑雪場地圖連結按鈕 -->
+                            <a v-if="ski.mapLink" :href="ski.mapLink" target="_blank" class="block mt-2 text-center bg-white border-2 border-cyan-300 text-cyan-600 py-2 rounded-lg font-black hover:bg-cyan-100 transition-colors">
+                                <i class="fa-solid fa-map mr-1"></i> 雪場地圖
+                            </a>
+                            <!-- 新增：介紹網頁按鈕 -->
+                            <a v-if="ski.introLink" :href="ski.introLink" target="_blank" class="block mt-2 text-center bg-pink-400 text-white border-2 border-black py-2 rounded-lg font-black shadow-[2px_2px_0_black] hover:translate-y-0.5 hover:shadow-none transition-all">
+                                <i class="fa-solid fa-circle-arrow-right mr-1"></i> 雪場介紹
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div v-if="skiResorts.length === 0" class="text-center py-10 text-cyan-300 font-bold">
+                    還沒有滑雪場資訊喔！
+                </div>
+            </div>
+             <button @click="openAddModal('ski_resort')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab 3: 資訊 ===== -->
+        <div v-if="currentTab === 'info'" class="space-y-6">
+            <div class="sketchy-border p-5 bg-gradient-to-r from-yellow-200 to-orange-200 border-orange-500">
+                <h3 class="font-black text-orange-800 mb-4 text-lg"><i class="fa-solid fa-calculator mr-2"></i>匯率計算機</h3>
+                <div class="flex items-center gap-2 bg-white/50 p-3 rounded-xl border-2 border-orange-400">
+                    <input type="number" v-model="currencyInput" @input="convertCurrency" class="w-full bg-transparent text-2xl font-black outline-none text-orange-900 placeholder-orange-300 text-center" placeholder="JPY">
+                    <i class="fa-solid fa-arrow-right text-orange-600"></i>
+                    <div class="w-full text-2xl font-black text-orange-900 text-center">${{ currencyOutput }} <span class="text-xs">HKD</span></div>
+                </div>
+            </div>
+
+             <div v-for="(info, index) in infoList" :key="info.id" class="sketchy-border p-0 bg-white overflow-hidden relative">
+                <div class="h-40 bg-blue-100 relative border-b-4 border-black">
+                    <img v-if="info.image" :src="info.image" class="w-full h-full object-cover">
+                    <div v-else class="w-full h-full flex items-center justify-center text-blue-300"><i :class="[info.icon, 'text-6xl']"></i></div>
+                    
+                    <div class="absolute top-2 right-2 flex gap-1">
+                        <button @click.stop="editInfo(info)" class="action-btn btn-edit"><i class="fa-solid fa-pencil text-xs"></i></button>
+                        <button @click.stop="deleteItem('info', index)" class="action-btn btn-del"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
+                </div>
+                <div class="p-4 bg-blue-50">
+                    <div class="flex justify-between items-start mb-2">
+                        <div>
+                            <span class="text-xs font-bold text-blue-500 bg-blue-100 px-2 py-0.5 rounded border border-blue-200 mb-1 inline-block">{{ info.title }}</span>
+                            <h3 class="font-black text-xl text-blue-900">{{ info.name }}</h3>
+                        </div>
+                        <button @click="openGoogleMaps(info.navLink || info.address || info.name)" class="w-10 h-10 bg-blue-500 text-white rounded-full border-2 border-black shadow-[2px_2px_0_black] flex items-center justify-center hover:translate-y-1 hover:shadow-none transition-all flex-shrink-0">
+                            <i class="fa-solid fa-location-arrow"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-2 text-sm font-bold text-blue-800/70">
+                        <p v-if="info.date"><i class="fa-regular fa-calendar mr-1"></i> {{ info.date }}</p>
+                        <p v-if="info.address"><i class="fa-solid fa-map-pin mr-1"></i> {{ info.address }}</p>
+                        <p v-if="info.tel"><i class="fa-solid fa-phone mr-1"></i> {{ info.tel }}</p>
+                        <p v-if="info.note" class="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded inline-block mt-1 whitespace-pre-wrap">
+                            <i class="fa-solid fa-circle-info mr-1"></i>{{ info.note }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+             <button @click="openAddModal('info')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab 4: 購物清單 ===== -->
+        <div v-if="currentTab === 'shopping'">
+            <div class="grid grid-cols-2 gap-4">
+                <div v-for="(item, index) in shoppingList" :key="item.id" class="sketchy-border p-2 bg-white flex flex-col items-center relative overflow-hidden transform hover:rotate-1 transition-transform">
+                    <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-16 h-6 bg-pink-200/80 rotate-2 z-10"></div>
+                    
+                    <div class="w-full aspect-square bg-gray-100 border-2 border-gray-200 rounded-lg mb-2 relative overflow-hidden group">
+                        <img v-if="item.image" :src="item.image" class="w-full h-full object-cover">
+                        <div v-else class="w-full h-full flex items-center justify-center text-gray-300"><i class="fa-solid fa-camera text-2xl"></i></div>
+                        
+                        <div class="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-2 transition-opacity">
+                             <button @click="editItem('shopping', item)" class="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-yellow-200"><i class="fa-solid fa-pencil text-xs"></i></button>
+                             <button @click="deleteItem('shopping', index)" class="w-8 h-8 bg-white rounded-full flex items-center justify-center hover:bg-red-200"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center w-full">
+                        <div class="font-black text-gray-800 truncate">
+                            {{ item.name }}
+                        </div>
+                        <a v-if="item.link" :href="item.link" target="_blank" class="inline-block mt-1 text-xs bg-pink-100 text-pink-600 px-2 py-0.5 rounded-full border border-pink-200 font-bold hover:bg-pink-200"><i class="fa-solid fa-globe mr-1"></i>網頁</a>
+                        
+                        <div class="flex justify-between items-center mt-1 px-1 text-xs font-bold text-pink-600">
+                            <span class="bg-pink-50 px-2 py-0.5 rounded">x{{ item.quantity || 1 }}</span>
+                            <span v-if="item.budget">¥{{ (item.budget * (item.quantity || 1)).toLocaleString() }}</span>
+                        </div>
+                        <label class="mt-2 flex items-center justify-center gap-2 cursor-pointer bg-pink-50 py-1 rounded-lg border border-pink-100">
+                             <input type="checkbox" v-model="item.bought" class="accent-pink-500 w-4 h-4">
+                             <span :class="['text-xs font-bold', item.bought ? 'line-through text-pink-300' : 'text-pink-500']">{{ item.bought ? 'GET!' : 'WANT' }}</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+             <button @click="openAddModal('shopping')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab 5: 花費 ===== -->
+        <div v-if="currentTab === 'expenses'">
+            <div class="sketchy-border p-6 bg-yellow-400 border-black text-center mb-6 shadow-[5px_5px_0_rgba(0,0,0,0.2)]">
+                <div class="text-xs font-black text-yellow-800 mb-1">總花費 TOTAL</div>
+                <div class="text-4xl font-black text-black">¥{{ totalExpenses.toLocaleString() }}</div>
+                <div class="mt-2 inline-block bg-black/10 px-3 py-1 rounded-full text-xs font-bold text-black/70">
+                    HKD ${{ (totalExpenses * exchangeRate).toFixed(0).toLocaleString() }}
+                </div>
+            </div>
+            <div class="bg-white border-4 border-black p-4 rounded-xl shadow-[6px_6px_0_#888]">
+                 <div v-for="(expense, index) in expenses" :key="expense.id" class="flex justify-between items-center py-3 border-b-2 border-dashed border-gray-200 last:border-0 group">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-yellow-100 border-2 border-yellow-400 text-yellow-600 flex items-center justify-center">
+                            <i :class="getExpenseIcon(expense.category)"></i>
+                        </div>
+                        <div>
+                            <div class="font-black text-gray-800">{{ expense.name }}</div>
+                            <div class="text-xs font-bold text-gray-400">{{ expense.date }} · {{ expense.payment }}</div>
+                        </div>
+                    </div>
+                    <div class="text-right flex items-center gap-3">
+                        <div class="font-black font-mono text-lg">¥{{ parseInt(expense.amount).toLocaleString() }}</div>
+                        <button @click="editItem('expense', expense)" class="text-yellow-500 hover:text-yellow-600"><i class="fa-solid fa-pencil"></i></button>
+                        <button @click="deleteItem('expenses', index)" class="text-red-400 hover:text-red-600"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </div>
+            </div>
+             <button @click="openAddModal('expense')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+        <!-- ===== Tab 6: 餐廳 ===== -->
+        <div v-if="currentTab === 'restaurants'">
+            <div class="space-y-6">
+                <div v-for="(rest, index) in restaurants" :key="rest.id" class="sketchy-border p-0 bg-white overflow-hidden relative">
+                    <div class="h-40 bg-orange-100 relative border-b-4 border-black">
+                        <img v-if="rest.image" :src="rest.image" class="w-full h-full object-cover">
+                        <div v-else class="w-full h-full flex items-center justify-center text-orange-300"><i class="fa-solid fa-utensils text-4xl"></i></div>
+                        
+                        <div class="absolute top-2 right-2 flex gap-1">
+                            <button @click.stop="editItem('restaurant', rest)" class="action-btn btn-edit"><i class="fa-solid fa-pencil text-xs"></i></button>
+                            <button @click.stop="deleteItem('restaurants', index)" class="action-btn btn-del"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+                    <div class="p-4 bg-orange-50">
+                        <div class="flex justify-between items-start mb-2">
+                             <h3 class="font-black text-xl text-orange-900">
+                                 {{ rest.name }}
+                                 <a v-if="rest.link" :href="rest.link" target="_blank" @click.stop class="inline-block ml-2 text-orange-600 hover:text-orange-800 bg-white/50 px-1 rounded-full"><i class="fa-solid fa-globe"></i></a>
+                             </h3>
+                             <button @click="openGoogleMaps(rest.navLink || rest.name)" class="w-10 h-10 bg-orange-500 text-white rounded-full border-2 border-black shadow-[2px_2px_0_black] flex items-center justify-center hover:translate-y-1 hover:shadow-none transition-all flex-shrink-0">
+                                <i class="fa-solid fa-location-arrow"></i>
+                            </button>
+                        </div>
+                        <div class="space-y-2 text-sm font-bold text-orange-800/70">
+                            <p><i class="fa-solid fa-phone mr-1"></i> {{ rest.tel }}</p>
+                            <p><i class="fa-solid fa-map-pin mr-1"></i> {{ rest.address }}</p>
+                            <!-- 顯示補充時間 -->
+                            <p v-if="rest.note" class="text-xs text-orange-600 bg-orange-100 px-2 py-1 rounded inline-block mt-1">
+                                <i class="fa-regular fa-clock mr-1"></i>{{ rest.note }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+             <button @click="openAddModal('restaurant')" class="fab-btn fixed bottom-8 right-6 w-16 h-16 rounded-full flex items-center justify-center text-2xl z-30"><i class="fa-solid fa-plus"></i></button>
+        </div>
+
+    </main>
+
+    <!-- ===== 彈出視窗 ===== -->
+    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" @click="closeModal"></div>
+        
+        <div class="bg-white w-full max-w-md p-6 relative z-10 max-h-[90vh] overflow-y-auto border-4 border-black rounded-3xl shadow-[8px_8px_0_#f472b6]">
+            <h3 class="text-2xl font-black mb-6 text-center text-gray-800 border-b-4 border-dashed border-gray-300 pb-2">
+                {{ isEditing ? '✏️ 編輯' : '✨ 新增' }}{{ getModalTitle() }}
+            </h3>
+
+            <!-- Checklist Item Edit Form -->
+            <div v-if="modalType === 'checklist_item'" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">項目內容</label>
+                    <input v-model="form.name" type="text" class="sketchy-input" placeholder="項目名稱">
+                </div>
+            </div>
+
+            <!-- Itinerary Form -->
+            <div v-if="modalType === 'itinerary'" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">行程類別</label>
+                    <div class="relative">
+                        <select v-model="form.category" class="sketchy-input appearance-none bg-white">
+                            <option value="sightseeing">🌲 景點</option>
+                            <option value="accommodation">🏨 住宿</option>
+                            <option value="food">🍜 美食</option>
+                            <option value="shopping">🛍️ 購物</option>
+                            <option value="flight">✈️ 航班</option>
+                            <option value="hotspring">♨️ 溫泉</option>
+                            <option value="other">🔖 其他</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700"><i class="fa-solid fa-caret-down"></i></div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">名稱</label>
+                    <input v-model="form.name" type="text" class="sketchy-input" placeholder="地點名稱">
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-black text-gray-500 mb-1">時間</label>
+                        <input v-model="form.time" type="time" class="sketchy-input">
+                    </div>
+                    <div class="flex-1">
+                         <label class="block text-sm font-black text-gray-500 mb-1">交通</label>
+                         <select v-model="form.transportType" class="sketchy-input">
+                            <option value="drive">🚗 開車</option>
+                            <option value="walk">🚶 步行</option>
+                        </select>
+                    </div>
+                </div>
+                <div v-if="form.category === 'sightseeing'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">門票</label>
+                    <input v-model="form.ticket" type="text" class="sketchy-input" placeholder="費用">
+                </div>
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">備註</label>
+                    <textarea v-model="form.note" class="sketchy-input h-24 resize-none" placeholder="寫點什麼..."></textarea>
+                </div>
+                 <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">圖片</label>
+                    <input type="file" @change="handleFileUpload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-2 file:border-black file:text-sm file:font-bold file:bg-yellow-300 file:text-black hover:file:bg-yellow-400">
+                    <img v-if="form.image" :src="form.image" class="mt-4 max-h-32 border-2 border-black rounded-lg">
+                </div>
+            </div>
+
+            <!-- Shopping Form (Products) -->
+            <div v-if="modalType === 'shopping'" class="space-y-4">
+                 <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">商品名稱</label>
+                    <input v-model="form.name" type="text" class="sketchy-input">
+                </div>
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">商品網頁連結</label>
+                    <input v-model="form.link" type="text" class="sketchy-input" placeholder="https://...">
+                </div>
+                <div class="flex gap-4">
+                    <div class="flex-1">
+                        <label class="block text-sm font-black text-gray-500 mb-1">數量</label>
+                        <input v-model="form.quantity" type="number" class="sketchy-input" placeholder="1">
+                    </div>
+                    <div class="flex-1">
+                        <label class="block text-sm font-black text-gray-500 mb-1">單價預算(JPY)</label>
+                        <input v-model="form.budget" type="number" class="sketchy-input" placeholder="¥">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">圖片</label>
+                    <input type="file" @change="handleFileUpload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-2 file:border-black file:text-sm file:font-bold file:bg-yellow-300 file:text-black hover:file:bg-yellow-400">
+                    <img v-if="form.image" :src="form.image" class="mt-4 max-h-32 border-2 border-black rounded-lg">
+                </div>
+            </div>
+
+            <!-- Common Form Fields (Restaurants, Shops, Info, Ski) -->
+            <div v-if="modalType !== 'itinerary' && modalType !== 'shopping' && modalType !== 'checklist_item'" class="space-y-4">
+                <div v-if="modalType === 'info'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">標題</label>
+                    <input v-model="form.title" type="text" class="sketchy-input">
+                    <label class="block text-sm font-black text-gray-500 mb-1 mt-2">日期/時間</label>
+                    <input v-model="form.date" type="text" class="sketchy-input">
+                </div>
+                <div v-if="modalType === 'expense'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">類別</label>
+                    <select v-model="form.category" class="sketchy-input">
+                        <option value="transport">交通</option>
+                        <option value="food">飲食</option>
+                        <option value="accommodation">住宿</option>
+                        <option value="ticket">門票</option>
+                        <option value="shopping">購物</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                 <div>
+                    <label class="block text-sm font-black text-gray-500 mb-1">名稱</label>
+                    <input v-model="form.name" type="text" class="sketchy-input">
+                </div>
+                
+                <div v-if="modalType === 'restaurant'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">網頁連結</label>
+                    <input v-model="form.link" type="text" class="sketchy-input" placeholder="https://...">
+                </div>
+
+                <!-- Fields for Restaurants and SHOPS -->
+                <div v-if="modalType === 'restaurant' || modalType === 'info' || modalType === 'shop' || modalType === 'ski_resort'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">電話</label>
+                    <input v-model="form.tel" type="text" class="sketchy-input">
+                    <label class="block text-sm font-black text-gray-500 mb-1 mt-2">地址</label>
+                    <input v-model="form.address" type="text" class="sketchy-input">
+                    <div v-if="modalType === 'shop' || modalType === 'restaurant' || modalType === 'info'">
+                         <label class="block text-sm font-black text-gray-500 mb-1 mt-2">備註/營業時間</label>
+                        <input v-model="form.note" type="text" class="sketchy-input">
+                    </div>
+                </div>
+
+                <!-- Ski Map Link -->
+                <div v-if="modalType === 'ski_resort'">
+                    <label class="block text-sm font-black text-gray-500 mb-1 mt-2">滑雪場地圖連結 (URL)</label>
+                    <input v-model="form.mapLink" type="text" class="sketchy-input" placeholder="https://...">
+                </div>
+
+                <div v-if="modalType === 'expense'">
+                     <label class="block text-sm font-black text-gray-500 mb-1">金額 (JPY)</label>
+                    <input v-model="form.amount" type="number" class="sketchy-input">
+                     <div class="flex gap-4 mt-2 font-bold">
+                        <label class="flex items-center gap-2"><input type="radio" v-model="form.payment" value="現金" class="accent-black w-5 h-5"> 現金</label>
+                        <label class="flex items-center gap-2"><input type="radio" v-model="form.payment" value="信用卡" class="accent-black w-5 h-5"> 信用卡</label>
+                    </div>
+                </div>
+
+                <div v-if="modalType !== 'expense' && modalType !== 'info'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">圖片</label>
+                    <input type="file" @change="handleFileUpload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-2 file:border-black file:text-sm file:font-bold file:bg-yellow-300 file:text-black hover:file:bg-yellow-400">
+                    <img v-if="form.image" :src="form.image" class="mt-4 max-h-32 border-2 border-black rounded-lg">
+                </div>
+                <!-- Special Image Input for Info (since it's separated above) -->
+                <div v-if="modalType === 'info'">
+                    <label class="block text-sm font-black text-gray-500 mb-1">圖片</label>
+                    <input type="file" @change="handleFileUpload" accept="image/*" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-2 file:border-black file:text-sm file:font-bold file:bg-yellow-300 file:text-black hover:file:bg-yellow-400">
+                    <img v-if="form.image" :src="form.image" class="mt-4 max-h-32 border-2 border-black rounded-lg">
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex gap-4 mt-8 pt-4 border-t-4 border-dashed border-gray-200">
+                <button v-if="isEditing" @click="confirmDelete" class="px-4 py-3 bg-red-100 text-red-600 font-black rounded-xl border-2 border-red-200 flex-1 hover:bg-red-200">刪除</button>
+                <div v-else class="flex-1"></div>
+                <button @click="closeModal" class="px-6 py-3 font-bold text-gray-500 hover:text-gray-800">取消</button>
+                <button @click="saveData" class="px-8 py-3 bg-green-400 text-white font-black rounded-xl border-2 border-black shadow-[4px_4px_0_black] hover:translate-y-1 hover:shadow-none transition-all">儲存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const { createApp, ref, computed, onMounted, watch } = Vue;
+
+    createApp({
+        setup() {
+            const currentTab = ref('itinerary');
+            const selectedDateIndex = ref(0);
+            const showModal = ref(false);
+            const modalType = ref('');
+            const isEditing = ref(false);
+            const editingId = ref(null);
+            const editingCatIndex = ref(null);
+            const editingItemIndex = ref(null);
+            const exchangeRate = ref(0.051); 
+            const currencyInput = ref('');
+            const currencyOutput = ref('0');
+            const newChecklistItem = ref('');
+            const form = ref({ category: 'sightseeing', title: '', name: '', time: '', date: '', note: '', ticket: '', amount: '', payment: '現金', image: null, transportType: 'drive', address: '', tel: '', quantity: 1, budget: '', mapLink: '', link: '' });
+
+            const initialEssentials = {
+                checklist: [
+                    {
+                        title: '1. 重要文件 & 財務 (手提)',
+                        items: [
+                            { text: '證件: 護照 (效期6個月以上)、簽證、身分證、駕照', checked: false },
+                            { text: '票券: 機票、住宿、雪票、交通預約確認單', checked: false },
+                            { text: '財務: 現金(日圓)、信用卡/金融卡、保險單', checked: false },
+                            { text: '其他: Visit Japan Web QR Code', checked: false }
+                        ]
+                    },
+                    {
+                        title: '2. 衣物與保暖 (托運 & 手提)',
+                        items: [
+                            { text: '上身: 發熱衣、保暖中層、防水雪衣、厚襪子', checked: false },
+                            { text: '下身: 保暖褲、防水雪褲', checked: false },
+                            { text: '配件: 防水手套、毛帽、圍巾/脖圍', checked: false },
+                            { text: '日常: 居家服、備用內衣褲、保暖靴、便鞋', checked: false },
+                            { text: '孩子: 替換衣物、安撫小物品', checked: false }
+                        ]
+                    },
+                    {
+                        title: '3. 滑雪裝備',
+                        items: [
+                            { text: '可租: 雪板/鞋、雪杖、雪服、頭盔、雪鏡', checked: false },
+                            { text: '必備自備: 雪鏡/護目鏡 (防雪盲)', checked: false },
+                            { text: '必備自備: 高係數防曬、護唇膏', checked: false },
+                            { text: '必備自備: 防水雪手套、厚襪、護臉面罩', checked: false }
+                        ]
+                    },
+                    {
+                        title: '4. 3C ＆ 電子設備',
+                        items: [
+                            { text: '通訊: SIM卡/eSIM/Wi-Fi機', checked: false },
+                            { text: '充電: 行動電源、充電線、日本轉接頭', checked: false },
+                            { text: '其他: 手機、相機、耳機', checked: false }
+                        ]
+                    },
+                    {
+                        title: '5. 個人用品 & 藥品',
+                        items: [
+                            { text: '藥品: 感冒/腸胃/止痛藥、OK繃、兒童常用藥', checked: false },
+                            { text: '保養: 護手霜、潤唇膏 (極乾燥)', checked: false },
+                            { text: '盥洗: 牙刷牙膏、洗面乳', checked: false },
+                            { text: '其他: 口罩、濕紙巾、原子筆', checked: false }
+                        ]
+                    },
+                    {
+                        title: '6. 兒童專用',
+                        items: [
+                            { text: '保暖: 暖暖包 (貼式)', checked: false },
+                            { text: '娛樂: 小玩具、繪本、畫具', checked: false },
+                            { text: '食物: 零食、水果乾、水壺', checked: false },
+                            { text: '安全: 熟悉的小玩偶', checked: false }
+                        ]
+                    },
+                    {
+                        title: '7. 自訂補充',
+                        items: [] 
+                    }
+                ],
+                memo: ''
+            };
+
+            const essentials = ref(initialEssentials);
+
+            const tripDays = [
+                { date: '12/17', week: 'Wed', fullDate: '2025-12-17' }, 
+                { date: '12/18', week: 'Thu', fullDate: '2025-12-18' },
+                { date: '12/19', week: 'Fri', fullDate: '2025-12-19' }, 
+                { date: '12/20', week: 'Sat', fullDate: '2025-12-20' },
+                { date: '12/21-24', week: 'Ski', fullDate: 'range-ski' }, 
+                { date: '12/25', week: 'Thu', fullDate: '2025-12-25' }, 
+                { date: '12/26', week: 'Fri', fullDate: '2025-12-26' },
+            ];
+
+            const initialItinerary = {
+                '2025-12-17': [ 
+                    { id: 1, category: 'flight', name: 'CX 584 (HKG-CTS)', time: '10:25', note: '抵達 16:00', navLink: 'https://www.hongkongairport.com/tc/flights/departures/passenger.page', transportType: 'drive' },
+                    { id: 2, category: 'accommodation', name: 'Portom International', time: '16:30', note: '辦理 Check-in', transportType: 'walk' },
+                    { 
+                        id: 3, 
+                        category: 'other', 
+                        name: '機場自由時間 (Smile Road)', 
+                        time: '17:00', 
+                        note: 'Smile Road (3樓聯絡通道): 商店 18:00 就陸續關門。',
+                        navLink: 'https://www.hokkaido-airports.com/zh-CHT/new-chitose/spend/shop/buy/',
+                        customBtn: { text: '餐廳介紹', link: 'https://www.hokkaido-airports.com/zh-CHT/new-chitose/spend/shop/eat/', colorClass: 'bg-cyan-300' },
+                        transportType: 'walk' 
+                    }
+                ],
+                '2025-12-18': [
+                    { id: 201, category: 'other', name: 'OTS租車千歲機場營業所', time: '09:30', note: '地址: 千歳市流通3丁目2-6\n電話: 0123-27-7000\nMapCode: 113 774 425*25\n備註: 辦手續/驗車(雪胎)/裝汽座/設中文導航', transportType: 'drive' },
+                    { id: 202, category: 'shopping', name: 'Sports Depot スポーツデポ大曲店', time: '10:30', note: '地址: 北海道北広島市大曲幸町２丁目８番地２\n電話: 011-377-1477\nMapCode: 113 226 528*14\n備註: 購買滑雪與運動用品，距Outlet僅10分車程', transportType: 'drive' },
+                    { id: 203, category: 'shopping', name: '三井 OUTLET PARK 札幌北廣島', time: '11:30', note: '地址: 北廣島市大曲幸町3-7-6\n電話: 011-377-3200\nMapCode: 113 226 257*82\n備註: 逛街＋午餐（推薦美食廣場，選擇多適合小孩）。9人座請停「平面停車場」。', transportType: 'drive' },
+                    { 
+                        id: 204, 
+                        category: 'other', 
+                        name: '札幌平面停車場A (Dパーキング 南２条西６丁目第１)', 
+                        time: '15:30', 
+                        note: '提早進市區。', 
+                        navLink: 'https://maps.app.goo.gl/g2GnAEYFGAcwBWzP7', 
+                        transportType: 'drive' 
+                    },
+                    { 
+                        id: 2045, 
+                        category: 'other', 
+                        name: '札幌平面停車場B (2 6 Wind Parking Lot)', 
+                        time: '15:45', 
+                        note: '電話: 011-251-2822\n備用停車場', 
+                        navLink: 'https://maps.app.goo.gl/3yBaC2G6mVAcewSe7', 
+                        transportType: 'drive' 
+                    },
+                    { id: 205, category: 'accommodation', name: 'Dormy Inn Premium Sapporo', time: '16:30', note: '地址: 札幌市中央区南2条西6丁目4-1\n電話: 011-232-0011', transportType: 'drive' },
+                    { id: 206, category: 'food', name: '牛しゃぶ 牛すき 禅', time: '17:30', link: 'https://www.mooshabu.com/zen/course.html', note: '地址: 北海道札幌市中央区南二条西1丁目 山口中央ビルB1F\n電話: 011-219-6522\n備註: (已預約 5:30PM)\n距離 Dormy Inn 飯店步行僅需 1-2 分鐘 (就在隔壁街區)。', transportType: 'walk' },
+                    { 
+                        id: 207, 
+                        category: 'sightseeing', 
+                        name: '札幌慕尼黑聖誕節集市', 
+                        time: '19:30', 
+                        link: 'https://www.sapporo.travel/white-illumination/event/munich/',
+                        image: 'https://www.sapporo.travel/white-illumination/assets/images/event/munich/mv.webp',
+                        note: '地點: 大通公園2丁目\n開放時間:\n- 燈飾: 16:30～22:00\n- 市集: 11:00～21:00',
+                        transportType: 'walk' 
+                    }
+                ],
+                '2025-12-19': [ 
+                    { id: 30, category: 'food', name: '鱗友朝市', time: '10:00', note: '地址: 〒047-0031 北海道小樽市色内３丁目１０−１５\n電話: 0134-22-0257\nMapCode: 493 720 746*52\n營業時間: 04:00 - 14:00', image: 'https://www.visit-hokkaido.jp/lsc/upfile/spot/0001/0103/10103_1_l.jpg', transportType: 'drive' },
+                    { id: 31, category: 'sightseeing', name: '小樽祝津全景展望台', time: '11:15', note: '地址: 〒047-0047 北海道小樽市祝津３丁目\n電話: 0134-32-4111\nMapCode: 493 843 323*30\n', transportType: 'drive' },
+                    { id: 32, category: 'food', name: 'うに専門店世壱屋 余市実家店', time: '12:10', note: '地址: 北海道余市郡余市町大川町7丁目29-4\nMapCode: 164 665 602*74\n營業時間: 10:00～17:00\n午餐', transportType: 'drive' },
+                    { id: 33, category: 'sightseeing', name: 'Nikka威士忌余市蒸餾所', time: '14:05', note: '地址: 〒046-0003 北海道余市郡余市町黒川町７丁目６\n電話: 0135-23-3131\nMapCode: 164 635 344*66\n營業時間: 09:15 - 16:15', image: 'https://www.nikka.com/en/about/img/about_facility_yoichi.webp', transportType: 'drive' },
+                    { id: 34, category: 'sightseeing', name: '小樽運河 & 堺町通', time: '15:40', note: '逛街', transportType: 'drive' },
+                    { id: 35, category: 'shopping', name: 'Ario 札幌', link: 'https://sapporo.ario.jp/', time: '16:20', note: '地址: 〒065-8518 北海道札幌市東区北７条東９丁目２−２０\n電話: 011-723-1111\nMapCode: 9 554 204*36\n營業時間: 10:00 - 21:00\nFLOOR PLAN: https://sapporo.ario.jp/shop/#\n備註: BABYDOLL , WORKMAN GIRLS', image: 'https://sapporo.ario.jp/app/11/img/shop/shop_icon_file/ariologo_side_sapporo.png', transportType: 'drive' }
+                ],
+                 '2025-12-20': [ 
+                     { id: 41, category: 'other', name: '早餐，酒店check out，前往旭川', time: '10:00', note: '移動日', navLink: 'https://maps.app.goo.gl/ndzvv1XEWTHMhLCZA', transportType: 'drive' }, 
+                     { 
+                         id: 415, 
+                         category: 'sightseeing', 
+                         name: "ROYCE' Confect Co., Ltd. ROYCE' Town Factory", 
+                         time: '11:00', 
+                         note: '電話: 0133-25-3344', 
+                         image: 'https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzUoWX3kuoVVtreomOEGq2gUuoNa3BPoflvfdDRIE4YI1eb87yeVEHoLG_Y7XykEkTtq0fzCGzull_7y7LOyH8hKXKFe9kdM0EaE4J9dcBeKvsH1o-q1GSq4AQsaLQq0CVe355N=w408-h305-k-no',
+                         navLink: 'https://maps.app.goo.gl/fFTwrmta6CxVm3R78',
+                         transportType: 'drive' 
+                     },
+                     { 
+                         id: 425, 
+                         category: 'accommodation', 
+                         name: 'Airbnb (Nagayama House)', 
+                         time: '15:00', 
+                         note: 'CHECK-IN 時間:15:00', 
+                         navLink: 'https://maps.app.goo.gl/VAUuUw3Nwe8HenKX7', 
+                         transportType: 'drive' 
+                     },
+                     { id: 43, category: 'shopping', name: '超市採購', time: '16:00', note: '晚餐食材', transportType: 'drive' } 
+                 ],
+                'range-ski': [ 
+                    { 
+                        id: 4991, 
+                        category: 'food', 
+                        name: 'McDonald\'sマクドナルド 39号旭川永山店', 
+                        time: '07:30', 
+                        note: '電話: 0166-48-3228\n位於國道39號上，得來速或內用都很方便。\n營業時間：07:00 開始營業\n備註：鬆餅堡、薯餅。', 
+                        navLink: 'https://maps.app.goo.gl/PPHJ819tQjA353Wx6',
+                        transportType: 'drive' 
+                    },
+                    { 
+                        id: 4992, 
+                        category: 'food', 
+                        name: 'すき家Sukiya 旭川永山店', 
+                        time: '', 
+                        link: 'https://www.sukiya.jp/menu/in/gyudon/',
+                        note: '電話: 0120-498-007\n地址: 北海道旭川市永山2条4丁目\n備註: 24H營業。離民宿最近，推薦鮭魚定食或牛丼。', 
+                        navLink: 'https://www.google.com/maps/place/%E3%81%99%E3%81%8D%E5%AE%B6Sukiya+%E6%97%AD%E5%B7%9D%E6%B0%B8%E5%B1%B1%E5%BA%97/@43.7877162,142.4086485,218m/data=!3m1!1e3!4m15!1m8!3m7!1s0x5f0ce699cf3c5601:0x59671f87c1012468!2z44GZ44GN5a62U3VraXlhIOaXreW3neawuOWxseW6lw!8m2!3d43.7877162!4d142.4086485!10e1!16s%2Fg%2F1tgx6dld!3m5!1s0x5f0ce699cf3c5601:0x59671f87c1012468!8m2!3d43.7877162!4d142.4086485!16s%2Fg%2F1tgx6dld?entry=ttu&g_ep=EgoyMDI1MTIwOS4wIKXMDSoASAFQAw%3D%3D',
+                        transportType: 'drive' 
+                    },
+                    { 
+                        id: 4993, 
+                        category: 'food', 
+                        name: 'Seicomart Nagayama-4jo セイコーマート 永山4条店', 
+                        time: '08:00', 
+                        note: '電話: 0166-48-4011\n備註: 推薦 「Hot Chef」熱食區 的現做飯糰與炸雞。', 
+                        navLink: 'https://maps.app.goo.gl/A84S9BNXKjwvFKku7',
+                        transportType: 'drive' 
+                    },
+                    { id: 500, category: 'sightseeing', name: '神居滑雪場', time: '09:00', note: '全日滑雪 (12/21-24 每日行程)\nMapCode: 473 607 508*55', transportType: 'drive' },
+                    {
+                        id: 5005,
+                        category: 'hotspring',
+                        name: '旭川高砂台 万葉の湯',
+                        time: '',
+                        note: '地址: 〒070-8061 北海道旭川市高砂台1丁目1-52\n電話: +81 166-62-8910\nMapCode: 79 363 434*11\n營業時間: 24小時',
+                        link: 'https://www.manyo.co.jp/asahikawa/contents/yudokoro/',
+                        image: 'https://www.manyo.co.jp/asahikawa/admin/wp-content/themes/asahikawa/images/yudokoro/page-yudokoro-pc-0001@2x.png',
+                        navLink: 'https://www.google.com/maps/search/?api=1&query=旭川高砂台+万葉の湯',
+                        transportType: 'drive'
+                    },
+                    { 
+                        id: 501, 
+                        category: 'accommodation', 
+                        name: 'Airbnb', 
+                        time: '16:00', 
+                        note: '返回休息', 
+                        navLink: 'https://maps.app.goo.gl/N3tCo2s5Xt9qevqz6', 
+                        transportType: 'drive' 
+                    },
+                    { id: 502, category: 'food', name: '晚餐：住宿附近', time: '18:00', note: '永山區自由覓食 (拉麵/家庭餐廳)', transportType: 'drive' }
+                ],
+                '2025-12-25': [ 
+                    { id: 91, category: 'other', name: '悠閒起床與出發', time: '09:30', note: '從Airbnb出發', transportType: 'drive' },
+                    { id: 92, category: 'sightseeing', name: '旭山動物園', time: '10:30', note: '地址: 東旭川町倉沼\n電話: 0166-36-1104\nMapCode: 79 357 898*47\n備註: 必看11:00企鵝散步！', transportType: 'drive' },
+                    { id: 93, category: 'food', name: '午餐 (永山區/國道39號沿線)', time: '13:00', note: '看當下心情決定。沿路有很多家庭餐廳、拉麵店。', transportType: 'drive' },
+                    { id: 94, category: 'sightseeing', name: 'ROUND ONE 旭川店', time: '14:30', note: '地址: 永山3条1丁目19\nMapCode: 79 374 728*85\n備註: 夾娃娃、保齡球、遊樂場。離住處超近。', transportType: 'drive' },
+                    { id: 95, category: 'food', name: '(晚餐備案) Bikkuri Donkey', time: '17:00', note: '地址: 永山12条4丁目119-46\n電話: 0166-49-2231\n備註: 漢堡排專賣，西部牛仔風。', transportType: 'drive' },
+                    { id: 96, category: 'shopping', name: '採買晚餐：AEON 永山店', time: '17:30', note: '地址: 永山3条12丁目2-11\nMapCode: 79 406 230*55\n備註: 購買壽司、炸雞、聖誕蛋糕。', transportType: 'drive' },
+                    { id: 97, category: 'food', name: '聖誕晚餐派對 (Airbnb)', time: '18:30', note: '在溫暖的家享用超市大餐與派對。', transportType: 'walk' }
+                ],
+                '2025-12-26': [ 
+                    { 
+                        id: 101, 
+                        category: 'other', 
+                        name: 'Airbnb check out', 
+                        time: '10:00', 
+                        note: '地址: 3-chōme-4-4 Nagayama 4 Jō, Asahikawa, Hokkaido 079-8414日本', 
+                        navLink: 'https://maps.app.goo.gl/oo2rPGCm6DLrzYvY7',
+                        transportType: 'drive' 
+                    }, 
+                    { 
+                        id: 1015, 
+                        category: 'other', 
+                        name: 'apollostation 千歳旭ケ丘SS（サン石油）', 
+                        time: '13:30', 
+                        note: '地址: 北海道千歳市旭ヶ丘１-４\n電話: 0123-24-6193', 
+                        navLink: 'https://maps.app.goo.gl/ajv3husqDu9QcFE99',
+                        transportType: 'drive' 
+                    },
+                    {
+                        id: 1016,
+                        category: 'other',
+                        name: 'ENEOS 加油站',
+                        time: '13:45',
+                        note: '地址: 3 Chome-15-16 Hinode, Chitose, Hokkaido 066-0017日本\n電話: 0123-24-2031',
+                        navLink: 'https://maps.app.goo.gl/HrF3BohBe2eUEmV26',
+                        transportType: 'drive'
+                    },
+                    { id: 102, category: 'other', name: 'OTS租車千歲機場營業所', time: '14:00', note: '地址: 千歳市流通3丁目2-6\nMapCode: 113 774 425*25', image: 'https://www.otsinternational.jp/otsrentacar/img/upload/car_office/125_chitose_2.png', transportType: 'drive' }, 
+                    { id: 103, category: 'flight', name: '新千歲機場', time: '16:20', note: 'CX 583', transportType: 'walk' } 
+                ]
+            };
+
+            const itineraryData = ref(initialItinerary);
+            
+            // Default Shopping List Item added here
+            const shoppingList = ref([
+                { id: 901, name: '百保能兒童感冒糖漿 120mL', link: 'https://dokodemo.world/zh-Hant/item/1977183/', image: null, bought: false, quantity: 1, budget: '' }
+            ]);
+            
+            const expenses = ref([]);
+
+            const restaurants = ref([
+                {
+                    id: 999,
+                    name: '牛しゃぶ 牛すき 禅',
+                    tel: '011-219-6522',
+                    address: '北海道札幌市中央区南二条西1丁目 山口中央ビルB1F',
+                    image: 'https://www.mooshabu.com/zen/shared/img/shared/h_logo.png',
+                    link: 'https://www.mooshabu.com/zen/'
+                },
+                {
+                    id: 1000,
+                    name: 'うに専門店世壱屋 余市実家店',
+                    tel: '0135-48-5652',
+                    address: '北海道余市郡余市町大川町7丁目29-4 (MC: 164 665 602*74)',
+                    image: 'https://yoichiya.info/wp/wp-content/themes/original_themes/assets/img/top/p-shop-info__img01.jpg',
+                    note: '營業時間: 10:00～17:00'
+                },
+                {
+                    id: 3001,
+                    name: "KFC 旭川永山店",
+                    tel: "+81 166-47-9111",
+                    address: "〒079-8413 北海道旭川市永山3条4丁目1-3 (MC: 79 452 743*30)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzYx6p5ALOSPgNHaAkJkuCfUwWlYPJcF1rzG40nNn74UAhG6V5fqhq2uyQOP0g8paWhsmSYX9OZwirwR7C6kxNR7t2rpoRYvv7IdnBGeSl-8T-7xy5UNM01t84kVsTH-c7QjR7P=w408-h305-k-no"
+                },
+                {
+                    id: 3002,
+                    name: "マクドナルド 39号旭川永山店",
+                    tel: "+81 166-49-1811",
+                    address: "〒079-8413 北海道旭川市永山3条12丁目 (MC: 79 482 173*71)",
+                    navLink: "https://maps.app.goo.gl/VtyL6oT6R1chpiiU6",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSwf1o4ZJnp0NuwuW9Cgw-YPIChgNCz0OnjZLWXJEtswSztrv7iN3kepeOkeoUs3lVl3231oQAlnFq93uVNXs0yAVW3grvHZMgsV_AhqD1k-cNTGspghFqpj4HHh7ByFMJwln4APPoSEmcaM=w408-h307-k-no"
+                },
+                {
+                    id: 3003,
+                    name: "Mos Burger 旭川永山店",
+                    tel: "+81 166-47-2220",
+                    address: "〒079-8413 北海道旭川市永山3条5丁目1-2 (MC: 79 452 822*88)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzkEk5cZ4JUIi7KawvszwuqceuW35t5-JioDnga0kpEmJ27tjw5QJhl4vL2SCIFV8eqGhtiJb8mlpYQ82Rtw8gFaMQqiMFDXwL5HleyhtaAnmA9Inno8QIVAweYSfQ1Ll0P-ICwV1-WMZ8=w408-h306-k-no"
+                },
+                {
+                    id: 3004,
+                    name: "回転寿司トリトン 旭川永山店",
+                    tel: "+81 166-49-1010",
+                    address: "〒079-8413 北海道旭川市永山3条5丁目1-5 (MC: 79 452 854*32)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSz-tRuTNMt8f_krOeZGHK6Y9Es4-k8TEH7KUWGuCIk89xkCdaN4w6kLE-yoktEnFJCmx5YPEpC8vzArW-ns2geVIiFi4XTKnWXywdVRVBbANNG3R_1RnMIpzpqPZpUZ1Pha_mkTiFaMSZs=w426-h240-k-no"
+                },
+                {
+                    id: 3005,
+                    name: "壽司郎 旭川永山店 (Sushiro)",
+                    tel: "+81 166-40-2670",
+                    address: "〒079-8413 北海道旭川市永山3条3丁目1-3 (MC: 79 452 690*47)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxGEMbke8K4fOgQmW2DPoNsvS3SEE_Eyo6qHPWk81IlVNvGY5Dn6axxNgBH7AEhPOaLfqvxedjR3KdaUpGHKHaUcG6FPsDYjkdRkg5bd4GzQif7H5Wi-56Y7DKSEonnSqPnHfimbV-F3EPZ=w408-h408-k-no"
+                },
+                {
+                    id: 3006,
+                    name: "北々亭 旭川店 (Hokuhokutei)",
+                    tel: "+81 166-40-1010",
+                    address: "〒079-8418 北海道旭川市永山8条5丁目1-14 (MC: 79 512 038*08)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzMAx1TLvuOVOoUBvGtw-a86BqFaCL-JddeN0ZOc0tOydSFhXa-OjQ0LSp6LofuxjLIrGiqF0hrppIPwD9CYkBLsiOFjF_ip1u7EhDqXj4wgVY97fPxvMXN7l9tYFgv9nIVMjq1qUcXjb5j=w408-h335-k-no"
+                },
+                {
+                    id: 3007,
+                    name: "Bikkuri Donkey 永山店",
+                    tel: "+81 166-47-1141",
+                    address: "〒079-8413 北海道旭川市永山3条6丁目1-3 (MC: 79 482 015*38)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzXJ7BKvhvvSIuuOR7qVmq2uDV65R-GJUfu0zDh_id2h6mqZTR8etsxN4W4JegcDHwvzFEXEqLcxc6i6Ow5_zNed3wgxg1SK2y2hy0yHFzX5GEn07AmJSnyAK-77ugKdJPpRMwb=w408-h306-k-no"
+                },
+                {
+                    id: 3009,
+                    name: "旭川拉麵村",
+                    tel: "+81 166-48-2153",
+                    address: "〒079-8421 北海道旭川市永山11条4丁目119-48 (MC: 79 453 714*85)",
+                    image: "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSykZtm943HwKeVBJ6nZUddRncwdSUIyGcNj5fxU2MMuMrj1rsXm2m4yIbmMTdSop6eNg5m4lKVqXGxTIF8TBt4zbna37SFOOSSbOSUIE6f3wUgRyiYOQub72h50eOab1CgLjGmjPyxz1UvC=w408-h306-k-no"
+                }
+            ]);
+            
+            // 啟用商店列表 (包含 Sports Depot 大曲店)
+            const initialShops = [
+                {
+                    id: 4001,
+                    name: 'Sports Depot スポーツデポ 大曲店',
+                    tel: '011-377-1477',
+                    address: '北海道北広島市大曲幸町２丁目８番地２',
+                    note: 'MapCode: 113 226 528*14\n距Outlet僅10分車程',
+                    image: 'https://lh3.googleusercontent.com/gps-cs-s/AG0ilSyld9SIgEbFTlxkmxxKWjb-50dEQBt-O0HBXsQMPFGvKOTk5hxkn2n3rGyiJcnWLBibD374L913veSwFWXV7TYCGncdCjH-TARGCn6vELQa7w7v238UB2NIbO2688peZ753uWgL=w408-h306-k-no'
+                },
+                // --- 從 Excel 匯入的商店清單 ---
+                {
+                    "id": 4003,
+                    "name": "イオンモール旭川永山 (AEON Mall)",
+                    "tel": "+81 166-47-7111",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-11",
+                    "note": "MapCode: 79 482 171*41\n營業時間: 09:00 - 21:00",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSw2_lZMNLosptb_7h_eHv8oG_jXjmyzOryDy2obuPd4LcPY0zSINPFV1U69aGxmVEjCNQpfxWUcsRGzW-A_uX2Ih0MvXUR6GFsHcHgS251yrFghD0jCsY9Qbr1lFp7kjvVI3mmDWA=w408-h306-k-no",
+                    "link": "https://www.aeon-hokkaido.jp/aeon/shop/nagayama/?utm_source=google&utm_medium=gmb&utm_campaign=63450-aeonhokkaido_10020"
+                },
+                {
+                    "id": 4004,
+                    "name": "MEGAドン・キホーテ 旭川店",
+                    "tel": "+81 570-023-711",
+                    "address": "〒079-8418 北海道旭川市永山8条4丁目5-7",
+                    "note": "MapCode: 79 512 092*55\n營業時間: 09:00 - 02:00 (次日)",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzDDigUbq3y7WZjfBufrldvFbxTvTh9kEUR7gi7qzjTRxj76bUTor9Gv5_ucDVQ_Wxv_W5Ep8yEw3_qCz-1yL1kLv5tHNYXJqB1KfSYAA3ZnHIcRjjCYvuup1fFeEIXxfvp-DY=w408-h296-k-no"
+                },
+                {
+                    "id": 4005,
+                    "name": "UNIQLO 旭川永山パワーズ店",
+                    "tel": "+81 166-40-1288",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-33",
+                    "note": "MapCode: 79 482 143*41\n營業時間: 11:00 - 20:00 (平日)10:00 - 20:00 (假日)",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSw-SEait7ifDbk3W7S7ctARHRjKJl__C2dxl-jrHvvVIHv7PUMGTNl95DvkXKYfXpae864SqxWsQY6612Iko-Dsf2tXVakMyKihKc4t2kW-Y7Xx61Ro8b8ZkG3-jtA6VjujekpK_jjBPRwB=w408-h306-k-no"
+                },
+                {
+                    "id": 4006,
+                    "name": "GU 旭川永山パワーズ店",
+                    "tel": "+81 166-40-1200",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-33",
+                    "note": "MapCode: 79 482 143*41\n營業時間: 11:00 - 20:00 (平日)10:00 - 20:00 (假日)",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSzzO7LIvx6YkgWf_NioVKkQSmIuhx-aZ0a1uXH86kmVK_06FQiUHxv_6OFoBLAa3LZS9QGwhZ-6RzGSXayc_NFrh9C2tl7wXZnKjoECsTHMeG1yX-UMJyEaO6yC2Nt9MmoPeidJIg=w408-h306-k-no"
+                },
+                {
+                    "id": 4007,
+                    "name": "Toys\"R\"Us 旭川店",
+                    "tel": "+81 166-49-2200",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-33",
+                    "note": "MapCode: 79 482 143*41\n營業時間: 10:00 - 20:00",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSxZsUs4exRIjK4idB6Rcggr5nInDjOfs43_3enKjHReMvJNnrFR5K0SXKBsWtLXpQ94uRr2CSdEoDHe-L5C23FRk443AxAbv4JMgA_3LJHlwEZSGwHck2Kl5gqCKtpNhIzzGjUznA=w408-h305-k-no"
+                },
+                {
+                    "id": 4008,
+                    "name": "西松屋 旭川永山店",
+                    "tel": "+81 166-46-3730",
+                    "address": "〒079-8418 北海道旭川市永山8条5丁目1-16",
+                    "note": "MapCode: 79 512 038*48\n營業時間: 10:00 - 20:00",
+                    "image": "https://www.24028.jp/assets/images/common/header_logo.svg"
+                },
+                {
+                    "id": 4009,
+                    "name": "Super Sports Xebio 旭川永山店",
+                    "tel": "+81 166-49-1717",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-33",
+                    "note": "MapCode: 79 482 143*11\n營業時間: 10:00 - 20:00",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSw5ozPgvZyetYOOAC2DaTS1ctIxaDzu8rMotbwwIdHN7b5jJsjVdCgIjso7qqAOckQxcLuRQpCUkf0eFP3Zpd3uuugSR99tEPPwXBzI0-fU2FPq9zq0un4UlEx6nxHJbyDZG6m27d-Nc_4=w408-h544-k-no"
+                },
+                {
+                    "id": 4010,
+                    "name": "Gyomu Supermarket 永山店",
+                    "tel": "+81 166-73-3561",
+                    "address": "〒079-8412 北海道旭川市永山2条7丁目1-36",
+                    "note": "MapCode: 79 452 460*44\n營業時間: 09:00 - 21:00",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSx0EArgE0j9Lk7R_NR4ColGZPpa5T865PwSnx_6TCQlN3DFMh9VGoR7es-0TtFbbbMIgAkhMsEAvY7qKc9Ms4M-oGP71fMLRDymvsuC0-vebWQtIWPv0EPjkBcdwTqRPDDwrc-i=w408-h544-k-no"
+                },
+                {
+                    "id": 4011,
+                    "name": "Co-op Sapporo Shena-ten",
+                    "tel": "+81 166-47-7500",
+                    "address": "15 Chome-1-7 Nagayama 3 Jo, Asahikawa, Hokkaido 079-8413日本",
+                    "note": "MapCode: 79 512 039*47\n營業時間: 09:00 - 21:45",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSw_kmBseYEI7P9_MIGsj-HaHA-zAvtGEK_ymhVe4H0Eh8CKrp9Bacat_GPFfoefhD5BDD4p8B7wXetjwW7EF78AHOHkgVulVC95Gwmti56VvcZJIo81hbtsDv3E36349Ei7-SHS-Q=w408-h544-k-no",
+                    "navLink": "https://maps.app.goo.gl/qJLrNqPsMFjwigjG6"
+                },
+                {
+                    "id": 4012,
+                    "name": "万代 旭川アスパ永山店 (Bandai)",
+                    "tel": "+81 166-47-7111",
+                    "address": "〒079-8413 北海道旭川市永山3条12丁目2-11 ",
+                    "note": "MapCode: 79 482 171*41\n營業時間: 10:00 - 20:00",
+                    "image": "https://lh3.googleusercontent.com/p/AF1QipPCKkXOW3D5CXC8zB5VYfUPu8fR9vW37vldHo_Q=w408-h305-k-no"
+                },
+                {
+                    "id": 4013,
+                    "name": "ファッションセンターしまむら 永山店",
+                    "tel": "+81 166-40-2770",
+                    "address": "〒079-8418 北海道旭川市永山8条4丁目1-12",
+                    "note": "MapCode: 79 512 064*22\n營業時間: 10:00 - 19:00\n備註：有卡通服裝",
+                    "image": "https://lh3.googleusercontent.com/gps-cs-s/AG0ilSz8vkVEBgRf4dCJeT_CiMMUuhxxHUlE4lseSkVDrBMsuL_clE8CJtQFTxMOHWLk5pyo6fdbuAmj8O3dse1c7NWqKCnpaBSWpZEdko_cLGkSYjSoW2NECLr5FLeisUEDbMPXvUmRzcD8iPuh=w408-h306-k-no"
+                },
+                {
+                    "id": 4014,
+                    "name": "ROUND1 STADIUM 旭川店",
+                    "tel": "+81 166-49-6600",
+                    "address": "〒079-8413 北海道旭川市永山3条1丁目4-7",
+                    "note": "MapCode: 79 452 795*25\n營業時間: 10:00 - 06:00 (假日24H)",
+                    "image": "https://www.round1.co.jp/shop/tenpo/tempo-photo/hokkaidou-asahikawa.jpg"
+                },
+                {
+                    "id": 4015,
+                    "name": "GiGO 旭川",
+                    "tel": "+81 166-49-3363",
+                    "address": "〒079-8418 北海道旭川市永山8条4丁目5-7",
+                    "note": "MapCode: 79 512 092*84\n營業時間: 10:00 - 24:00",
+                    "image": "https://tempo.gendagigo.jp/Portals/0/images/tempo/asahikawa-02.jpg"
+                },
+                {
+                    "id": 4016,
+                    "name": "旭川高砂台 万葉の湯",
+                    "tel": "+81 166-62-8910",
+                    "address": "〒070-8061 北海道旭川市高砂台1丁目1-52",
+                    "note": "MapCode: 79 363 434*11\n營業時間: 24小時",
+                    "image": "https://www.manyo.co.jp/asahikawa/admin/wp-content/themes/asahikawa/images/yudokoro/page-yudokoro-pc-0001@2x.png",
+                    "link": "https://www.manyo.co.jp/asahikawa/contents/yudokoro/"
+                }
+            ];
+            const shops = ref(initialShops); 
+            
+            const skiResorts = ref([
+                { 
+                    id: 5001, 
+                    name: '神居滑雪場 (Kamui Ski Links)', 
+                    tel: '+81 166-72-2311', 
+                    address: '北海道旭川市神居町西丘112 (MC: 473 607 508*55)', 
+                    mapLink: 'https://www.kamui-skilinks.com/today/#coursemap',
+                    introLink: 'https://snowfun.co/ski-resorts/jp-kamui',
+                    image: 'https://www.kamui-skilinks.com/wp/wp-content/themes/Circles/images/logo.png' 
+                },
+                {
+                    id: 5002,
+                    name: '聖誕禮物公園 サンタプレゼントパーク',
+                    tel: '0166-63-3232',
+                    address: '北海道旭川市神居町富岡555番地の2',
+                    mapLink: 'https://toriaez-hp.jp/assets/2-1300000049/HEQ0F0Tf9U-3-l.jpg',
+                    introLink: 'https://snowfun.co/ski-resorts/jp-SantaPresentPark',
+                    navLink: 'https://maps.app.goo.gl/efcxfSzeUP5CAqJD7',
+                    note: 'MapCode: (待補)',
+                    image: 'https://toriaez-hp.jp/assets/2-1300000049/slide-9gF0jIJ7t5.jpg'
+                }
+            ]);
+
+            const infoList = ref([
+                 { 
+                     id: 1, 
+                     title: '機場住宿', 
+                     icon: 'fa-hotel', 
+                     name: 'Portom International Hokkaido', 
+                     date: '12/17', 
+                     address: '〒066-0012 北海道千歳市美々新千歳空港国際線旅客ターミナルビル 4F', 
+                     tel: '0123-45-6012',
+                     navLink: 'https://maps.app.goo.gl/xyoMVUCDmQbMsAkN6',
+                     image: 'https://www.portom.jp/jp/stay/guestroom/images/img_sup1.jpg',
+                     note: '温泉'
+                 },
+                 { 
+                     id: 2, 
+                     title: '札幌住宿', 
+                     icon: 'fa-hotel', 
+                     name: '多美迎PREMIUM札幌', 
+                     date: '12/18-19', 
+                     address: '6 Chome-4-1 Minami 2 Jonishi', 
+                     tel: '+81 11-232-0011',
+                     image: 'https://img.dormy-hotels.com/dms-cp.com/public/media/cms/5251706869450/151207sapporo%20pr_exterior_014%20(2).jpg?w=1920&fit=inside&ext=webp&quality=50',
+                     note: '天然溫泉, 包早餐, 免費宵夜：夜鳴拉麵.'
+                 },
+                 { 
+                     id: 3, 
+                     title: '旭川 AIRBNB住宿', 
+                     icon: 'fa-house', 
+                     name: 'Nagayama House', 
+                     date: '12/20-25', 
+                     address: '3-chōme-4-4 Nagayama 4 Jō, Asahikawa, Hokkaido 079-8414日本', 
+                     tel: '',
+                     navLink: 'https://maps.app.goo.gl/YRXAxdmevnQMGT9i7',
+                     note: 'MapCode: 79 438 322*21',
+                     image: 'https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=il9XhiXKYiY_xDlieCi5yQ&cb_client=search.gws-prod.gps&w=408&h=240&yaw=202.36572&pitch=0&thumbfov=100'
+                 },
+                 { 
+                     id: 4, 
+                     title: '租車資訊', 
+                     icon: 'fa-car', 
+                     name: 'OTS租車千歲機場營業所', 
+                     date: '12/18-26', 
+                     address: '千歳市流通3丁目2-6', 
+                     tel: '0123-27-7000',
+                     image: 'https://www.otsinternational.jp/otsrentacar/img/upload/car_office/125_chitose_2.png',
+                     navLink: 'https://www.google.com/maps/search/?api=1&query=OTS租車千歲機場營業所',
+                     note: 'MapCode: 113 774 425*25'
+                 }
+            ]);
+
+            onMounted(() => {
+                const savedItinerary = localStorage.getItem('hokkaido_itinerary');
+                if (savedItinerary) {
+                     const parsed = JSON.parse(savedItinerary);
+                     if (parsed['2025-12-18']) parsed['2025-12-18'] = initialItinerary['2025-12-18'];
+                     if (parsed['2025-12-19']) parsed['2025-12-19'] = initialItinerary['2025-12-19'];
+                     if (parsed['2025-12-26']) parsed['2025-12-26'] = initialItinerary['2025-12-26'];
+                     parsed['range-ski'] = initialItinerary['range-ski'];
+                     delete parsed['2025-12-21'];
+                     delete parsed['2025-12-22'];
+                     delete parsed['2025-12-23'];
+                     delete parsed['2025-12-24'];
+                     // Force update 12/17 as well
+                     parsed['2025-12-17'] = initialItinerary['2025-12-17'];
+                     // Force update 12/20
+                     parsed['2025-12-20'] = initialItinerary['2025-12-20'];
+                     itineraryData.value = parsed;
+                } else {
+                    itineraryData.value = initialItinerary;
+                }
+                
+                const savedShopping = localStorage.getItem('hokkaido_shopping');
+                if (savedShopping) shoppingList.value = JSON.parse(savedShopping);
+                
+                const savedExpenses = localStorage.getItem('hokkaido_expenses');
+                if (savedExpenses) expenses.value = JSON.parse(savedExpenses);
+                
+                const savedRestaurants = localStorage.getItem('hokkaido_restaurants');
+                if (savedRestaurants) {
+                    let parsedRest = JSON.parse(savedRestaurants);
+                    // Force update specific restaurants
+                    const idsToUpdate = [999, 3001, 3002, 3003, 3004, 3005, 3006, 3007, 3009];
+                    restaurants.value.forEach(defaultRest => {
+                        if (idsToUpdate.includes(defaultRest.id)) {
+                            const idx = parsedRest.findIndex(r => r.id === defaultRest.id);
+                            if (idx !== -1) {
+                                parsedRest[idx] = defaultRest;
+                            } else {
+                                parsedRest.push(defaultRest);
+                            }
+                        }
+                    });
+                    // Remove Himawari (ID 3008)
+                    parsedRest = parsedRest.filter(r => r.id !== 3008);
+                    
+                    restaurants.value = parsedRest;
+                } else {
+                    restaurants.value = restaurants.value; 
+                }
+                
+                const savedShops = localStorage.getItem('hokkaido_shops');
+                if (savedShops) {
+                    let parsedShops = JSON.parse(savedShops);
+                    // Use a more robust check to update images
+                    initialShops.forEach(shop => {
+                         const existingIdx = parsedShops.findIndex(s => s.id === shop.id);
+                         if (existingIdx !== -1) {
+                             parsedShops[existingIdx] = shop; // Overwrite to ensure images are updated
+                         } else {
+                             parsedShops.push(shop);
+                         }
+                    });
+                    shops.value = parsedShops;
+                } else {
+                    shops.value = initialShops;
+                }
+                
+                const savedSki = localStorage.getItem('hokkaido_ski');
+                if (savedSki) {
+                    let parsedSki = JSON.parse(savedSki);
+                    // 確保 id 5002 (Santa) 的資訊是最新的
+                    const santaIndex = parsedSki.findIndex(s => s.id === 5002);
+                    const santaData = skiResorts.value.find(s => s.id === 5002);
+                    if (santaIndex !== -1) parsedSki[santaIndex] = santaData;
+                    else parsedSki.push(santaData);
+                    
+                    // 確保 id 5001 (Kamui) 有新的 introLink
+                    const kamuiIndex = parsedSki.findIndex(s => s.id === 5001);
+                     const kamuiData = skiResorts.value.find(s => s.id === 5001);
+                    if (kamuiIndex !== -1) parsedSki[kamuiIndex].introLink = kamuiData.introLink;
+
+                    skiResorts.value = parsedSki;
+                } else {
+                    skiResorts.value = skiResorts.value;
+                }
+                
+                const savedInfo = localStorage.getItem('hokkaido_info');
+                // Ensure default info list updates if already saved but different
+                if (savedInfo) {
+                    let parsedInfo = JSON.parse(savedInfo);
+                    // Simple check if we should update default items (1-4)
+                    const defaultIds = [1, 2, 3, 4];
+                    infoList.value.forEach(defaultItem => {
+                        const idx = parsedInfo.findIndex(p => p.id === defaultItem.id);
+                        if (idx !== -1) {
+                            parsedInfo[idx] = defaultItem; // Force update default items
+                        } else {
+                            parsedInfo.push(defaultItem);
+                        }
+                    });
+                    infoList.value = parsedInfo;
+                } else {
+                    infoList.value = infoList.value;
+                }
+                
+                const savedEssentials = localStorage.getItem('hokkaido_essentials');
+                if (savedEssentials) {
+                    const parsed = JSON.parse(savedEssentials);
+                    if (parsed.checklist && parsed.checklist.length > 0 && !parsed.checklist[0].title) essentials.value = initialEssentials;
+                    else essentials.value = parsed;
+                } else {
+                    essentials.value = initialEssentials;
+                }
+            });
+
+            // Watchers
+            watch(itineraryData, (newVal) => localStorage.setItem('hokkaido_itinerary', JSON.stringify(newVal)), { deep: true });
+            watch(shoppingList, (newVal) => localStorage.setItem('hokkaido_shopping', JSON.stringify(newVal)), { deep: true });
+            watch(expenses, (newVal) => localStorage.setItem('hokkaido_expenses', JSON.stringify(newVal)), { deep: true });
+            watch(restaurants, (newVal) => localStorage.setItem('hokkaido_restaurants', JSON.stringify(newVal)), { deep: true });
+            watch(shops, (newVal) => localStorage.setItem('hokkaido_shops', JSON.stringify(newVal)), { deep: true });
+            watch(skiResorts, (newVal) => localStorage.setItem('hokkaido_ski', JSON.stringify(newVal)), { deep: true });
+            watch(infoList, (newVal) => localStorage.setItem('hokkaido_info', JSON.stringify(newVal)), { deep: true });
+            watch(essentials, (newVal) => localStorage.setItem('hokkaido_essentials', JSON.stringify(newVal)), { deep: true });
+
+            const currentDayKey = computed(() => tripDays[selectedDateIndex.value].fullDate);
+            const currentDayItinerary = computed(() => itineraryData.value[currentDayKey.value] || []);
+            const totalExpenses = computed(() => expenses.value.reduce((sum, item) => sum + parseInt(item.amount || 0), 0));
+            const parsedMemo = computed(() => {
+                if (!essentials.value.memo) return '';
+                let text = essentials.value.memo.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                return text.replace(/(https?:\/\/[^\s]+)/g, (url) => {
+                    return `<a href="${url}" target="_blank" class="inline-block mt-1 px-3 py-1 bg-blue-500 text-white text-xs font-bold rounded-full border border-black shadow-[2px_2px_0_black] hover:translate-y-0.5 hover:shadow-none transition-all mx-1"><i class="fa-solid fa-link mr-1"></i>開啟連結</a>`;
+                }).replace(/\n/g, '<br>');
+            });
+
+            const openGoogleMaps = (query) => {
+                if (query.startsWith('http')) {
+                    window.open(query, '_blank');
+                } else {
+                    window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`, '_blank');
+                }
+            };
+            const convertCurrency = () => { if(!currencyInput.value) currencyOutput.value = 0; else currencyOutput.value = (currencyInput.value * exchangeRate.value).toFixed(1); };
+            
+            const getCategoryLabel = (cat) => {
+                const map = { sightseeing: '景點', accommodation: '住宿', food: '美食', shopping: '購物', flight: '航班', other: '其他', hotspring: '♨️ 溫泉' };
+                return map[cat] || cat;
+            };
+            
+            const getCategoryTagClass = (cat) => `cat-tag-${cat}`;
+            const getCategoryCardClass = (cat) => `card-border-${cat}`;
+            const getExpenseIcon = (cat) => ({ transport: 'fa-bus', food: 'fa-utensils', accommodation: 'fa-bed', ticket: 'fa-ticket', shopping: 'fa-bag-shopping', other: 'fa-file-invoice-dollar' }[cat] || 'fa-coins');
+            const getModalTitle = () => ({ itinerary: '行程', shopping: '商品', expense: '花費', restaurant: '餐廳', shop: '商店', info: '資訊', ski_resort: '滑雪場', checklist_item: '清單項目' }[modalType.value] || '');
+            const calculateTravelTime = (index) => ((index * (selectedDateIndex.value + 1) * 7) % 30) + 15;
+            const openAddModal = (type) => { 
+                modalType.value = type; 
+                isEditing.value = false; 
+                form.value = { category: 'sightseeing', transportType: 'drive', payment: '現金', time: '10:00', amount: '', title: '', name: '', address: '', tel: '', date: '', image: null, quantity: 1, budget: '' }; 
+                showModal.value = true; 
+            };
+            
+            const editItinerary = (item) => { modalType.value = 'itinerary'; isEditing.value = true; editingId.value = item.id; form.value = { ...item }; showModal.value = true; };
+            const editInfo = (item) => { modalType.value = 'info'; isEditing.value = true; editingId.value = item.id; form.value = { ...item }; showModal.value = true; };
+            const editItem = (type, item) => {
+                modalType.value = type;
+                isEditing.value = true;
+                editingId.value = item.id;
+                form.value = { ...item };
+                showModal.value = true;
+            };
+            
+            const editChecklistItem = (catIndex, itemIndex) => {
+                modalType.value = 'checklist_item';
+                isEditing.value = true;
+                editingCatIndex.value = catIndex;
+                editingItemIndex.value = itemIndex;
+                form.value.name = essentials.value.checklist[catIndex].items[itemIndex].text;
+                showModal.value = true;
+            };
+            const closeModal = () => showModal.value = false;
+            const handleFileUpload = (event) => {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => form.value.image = e.target.result;
+                    reader.readAsDataURL(file);
+                }
+            };
+            const saveData = () => {
+                if (modalType.value === 'checklist_item' && isEditing.value) {
+                    essentials.value.checklist[editingCatIndex.value].items[editingItemIndex.value].text = form.value.name;
+                    closeModal();
+                    return;
+                }
+                const newItem = { ...form.value, id: isEditing.value ? editingId.value : Date.now() };
+                
+                if (modalType.value === 'itinerary') {
+                    const key = currentDayKey.value;
+                    if (!itineraryData.value[key]) itineraryData.value[key] = [];
+                    if (isEditing.value) {
+                        const idx = itineraryData.value[key].findIndex(i => i.id === editingId.value);
+                        if (idx !== -1) itineraryData.value[key][idx] = newItem;
+                    } else itineraryData.value[key].push(newItem);
+                } 
+                else if (modalType.value === 'shopping') updateList(shoppingList, newItem);
+                else if (modalType.value === 'expense') { 
+                    newItem.date = tripDays[selectedDateIndex.value].date; 
+                    updateList(expenses, newItem);
+                } 
+                else if (modalType.value === 'restaurant') updateList(restaurants, newItem);
+                else if (modalType.value === 'shop') updateList(shops, newItem); 
+                else if (modalType.value === 'ski_resort') updateList(skiResorts, newItem);
+                else if (modalType.value === 'info') updateList(infoList, newItem);
+                
+                closeModal();
+            };
+            const updateList = (listRef, newItem) => {
+                if (isEditing.value) {
+                    const idx = listRef.value.findIndex(i => i.id === editingId.value);
+                    if (idx !== -1) listRef.value[idx] = newItem;
+                } else {
+                    if (modalType.value === 'info') newItem.icon = 'fa-circle-info';
+                    listRef.value.push(newItem);
+                }
+            };
+            const confirmDelete = () => { 
+                if (!confirm("確定要刪除嗎？")) return; 
+                
+                if (modalType.value === 'itinerary') {
+                     const key = currentDayKey.value;
+                     itineraryData.value[key] = itineraryData.value[key].filter(i => i.id !== editingId.value);
+                } else if (modalType.value === 'checklist_item') {
+                    essentials.value.checklist[editingCatIndex.value].items.splice(editingItemIndex.value, 1);
+                } else if (modalType.value === 'shopping') shoppingList.value = shoppingList.value.filter(i => i.id !== editingId.value);
+                else if (modalType.value === 'expense') expenses.value = expenses.value.filter(i => i.id !== editingId.value);
+                else if (modalType.value === 'restaurant') restaurants.value = restaurants.value.filter(i => i.id !== editingId.value);
+                else if (modalType.value === 'shop') shops.value = shops.value.filter(i => i.id !== editingId.value);
+                else if (modalType.value === 'ski_resort') skiResorts.value = skiResorts.value.filter(i => i.id !== editingId.value);
+                else if (modalType.value === 'info') infoList.value = infoList.value.filter(i => i.id !== editingId.value);
+                
+                closeModal(); 
+            };
+            const deleteItem = (type, index) => { 
+                if (!confirm("確定要刪除嗎？")) return; 
+                
+                if (type === 'itinerary') {
+                    const key = currentDayKey.value;
+                    itineraryData.value[key].splice(index, 1);
+                }
+                else if (type === 'shopping') shoppingList.value.splice(index, 1); 
+                else if (type === 'expenses') expenses.value.splice(index, 1); 
+                else if (type === 'restaurants') restaurants.value.splice(index, 1); 
+                else if (type === 'shops') shops.value.splice(index, 1);
+                else if (type === 'ski_resorts') skiResorts.value.splice(index, 1);
+                else if (type === 'info') infoList.value.splice(index, 1);
+            };
+            const addChecklistItem = () => {
+                if (newChecklistItem.value.trim()) {
+                    const customCategory = essentials.value.checklist[essentials.value.checklist.length - 1];
+                    customCategory.items.push({ text: newChecklistItem.value, checked: false });
+                    newChecklistItem.value = '';
+                }
+            };
+            const removeChecklistItem = (catIndex, itemIndex) => {
+                if (!confirm("確定要刪除此項目嗎？")) return;
+                essentials.value.checklist[catIndex].items.splice(itemIndex, 1);
+            };
+            
+            const draggedItemIndex = ref(null);
+            const dragStart = (index) => draggedItemIndex.value = index;
+            const drop = (dropIndex) => { if (draggedItemIndex.value === null) return; const key = currentDayKey.value; const list = itineraryData.value[key]; const itemToMove = list.splice(draggedItemIndex.value, 1)[0]; list.splice(dropIndex, 0, itemToMove); draggedItemIndex.value = null; };
+            return { currentTab, tripDays, selectedDateIndex, currentDayItinerary, infoList, shoppingList, expenses, restaurants, shops, skiResorts, essentials, totalExpenses, showModal, modalType, isEditing, form, currencyInput, currencyOutput, exchangeRate, newChecklistItem, parsedMemo, openGoogleMaps, convertCurrency, openAddModal, editItinerary, editInfo, editItem, editChecklistItem, closeModal, saveData, handleFileUpload, confirmDelete, deleteItem, addChecklistItem, removeChecklistItem, getCategoryLabel, getCategoryTagClass, getCategoryCardClass, getExpenseIcon, getModalTitle, calculateTravelTime, dragStart, drop };
+        }
+    }).mount('#app');
+</script>
+</body>
+</html>
